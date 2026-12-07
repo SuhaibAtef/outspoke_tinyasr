@@ -8,6 +8,23 @@
     <string name="nav_title_model">Download Model</string>
     <string name="nav_title_input">Microphone &amp; Trigger</string>
     <string name="nav_title_speech">Speech Processing</string>
+    <string name="mic_test_title">Microphone test</string>
+    <string name="mic_test_instruction">Record a short phrase to test your microphone and active speech model. The test stops after five seconds.</string>
+    <string name="mic_test_record">Start recording</string>
+    <string name="mic_test_stop">Stop recording</string>
+    <string name="mic_test_listening">Recording…</string>
+    <string name="mic_test_processing">Transcribing…</string>
+    <string name="mic_test_loading">Getting the speech model ready…</string>
+    <string name="mic_test_no_model">Download and activate a speech model to run the test.</string>
+    <string name="mic_test_unavailable">The speech service is unavailable. Reopen the microphone test to try again.</string>
+    <string name="mic_test_no_speech">No speech was recognized. Try speaking closer to the microphone.</string>
+    <string name="mic_test_permission">Allow microphone access to run the test.</string>
+    <string name="mic_test_busy">The microphone is busy. Stop any other recording and try again.</string>
+    <string name="mic_test_error">Microphone test failed. Try again.</string>
+    <string name="mic_test_model">Model: %1$s</string>
+    <string name="mic_test_language">Language: %1$s</string>
+    <string name="mic_test_language_unavailable">Language detection is unavailable for this model.</string>
+    <string name="mic_test_transcript">Transcript</string>
     <string name="nav_title_tools">Tools</string>
 
     <!-- Common actions -->

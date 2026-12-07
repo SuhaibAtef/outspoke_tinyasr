@@ -1361,6 +1361,24 @@ class InferenceRepository(
         }
     }
 
+    /** Decode an in-memory mic test using the same session and final results as dictation. */
+    internal suspend fun transcribeMicrophoneTest(
+        audio: Flow<AudioChunk>,
+        postprocessingEnabled: Boolean,
+    ): Pair<String, String?> = sessionMutex.withLock {
+        check(!closed) { "The speech model changed. Try recording again." }
+        val finalText = mutableListOf<String>()
+        transcribeSession(audio, postprocessingEnabled).collect { result ->
+            when (result) {
+                is TranscriptResult.Final -> if (result.text.isNotBlank()) finalText.add(result.text)
+                is TranscriptResult.Failure -> throw result.cause
+                else -> Unit
+            }
+        }
+        val language = if (finalText.isNotEmpty()) engine.lastTranscriptionLanguage else null
+        finalText.joinToString(" ") to language
+    }
+
     private fun transcribeSession(
         audio: Flow<AudioChunk>,
         postprocessingEnabled: Boolean = true,

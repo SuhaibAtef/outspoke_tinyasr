@@ -158,6 +158,16 @@ class InferenceRepositoryPipelineTest {
             .describedAs("At least one Partial with real content must be emitted after the blank stride")
             .anyMatch { it.text.contains("Ich") }
     }
+    @Test
+    fun `microphone test returns finalized text without claiming an unsupported language`() = runTest {
+        val engine = FakeSpeechEngine(listOf(TranscriptResult.Partial("Hello from Outspoke.")))
+        val result = InferenceRepository(engine).transcribeMicrophoneTest(
+            silentAudioFlow(3), postprocessingEnabled = false,
+        )
+        assertThat(result.first).isEqualTo("Hello from Outspoke.")
+        assertThat(result.second).isNull()
+    }
+
 }
 
 

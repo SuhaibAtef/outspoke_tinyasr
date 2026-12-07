@@ -124,8 +124,14 @@ fun SpeechPreferencesScreen(
 @Composable
 fun ToolsPreferencesScreen(
     viewModel: PreferencesViewModel = viewModel(),
+    onNavigateToMicrophoneTest: (() -> Unit)? = null,
 ) {
     PreferencesColumn {
+        if (onNavigateToMicrophoneTest != null) {
+            Button(onClick = onNavigateToMicrophoneTest, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.mic_test_title))
+            }
+        }
         TutorialSection(onResetTutorial = viewModel::resetTutorial)
     }
 }

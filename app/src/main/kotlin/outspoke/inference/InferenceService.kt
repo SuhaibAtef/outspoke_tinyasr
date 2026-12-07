@@ -14,6 +14,7 @@ import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import dev.brgr.outspoke.R
+import dev.brgr.outspoke.audio.AudioChunk
 import dev.brgr.outspoke.settings.model.ModelId
 import dev.brgr.outspoke.settings.model.ModelRegistry
 import dev.brgr.outspoke.settings.model.ModelStorageManager
@@ -22,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -113,10 +115,23 @@ class InferenceService : LifecycleService() {
     /** Observable loading / runtime state observed by the IME. */
     val engineState: StateFlow<EngineState> = _engineState.asStateFlow()
 
+    internal data class MicrophoneTestResult(val modelName: String, val text: String, val language: String?)
+
     inner class InferenceBinder : Binder() {
         /** Returns the active [InferenceRepository], or `null` while the engine is loading. */
         fun getRepository(): InferenceRepository? = currentRepository
         fun getEngineState(): StateFlow<EngineState> = engineState
+
+        internal suspend fun transcribeMicrophoneTest(
+            audio: List<AudioChunk>,
+            postprocessingEnabled: Boolean,
+        ): MicrophoneTestResult {
+            val (repository, modelId) = engineLoadMutex.withLock {
+                checkNotNull(currentRepository) to checkNotNull(loadedModelId)
+            }
+            val (text, language) = repository.transcribeMicrophoneTest(audio.asFlow(), postprocessingEnabled)
+            return MicrophoneTestResult(ModelRegistry[modelId].displayName, text, language)
+        }
 
         /**
          * Reload the previously-selected model if it was closed under memory pressure.

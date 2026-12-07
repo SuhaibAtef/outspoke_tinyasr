@@ -25,6 +25,7 @@ import dev.brgr.outspoke.settings.model.ModelStorageManager
 import dev.brgr.outspoke.settings.screens.HomeScreen
 import dev.brgr.outspoke.settings.screens.InputPreferencesScreen
 import dev.brgr.outspoke.settings.screens.MicCalibrationScreen
+import dev.brgr.outspoke.settings.screens.MicrophoneTestScreen
 import dev.brgr.outspoke.settings.screens.ModelScreen
 import dev.brgr.outspoke.settings.screens.SpeechPreferencesScreen
 import dev.brgr.outspoke.settings.screens.ToolsPreferencesScreen
@@ -57,6 +58,7 @@ object SettingsRoutes {
     const val PREF_INPUT = "pref_input"
     const val PREF_SPEECH = "pref_speech"
     const val PREF_TOOLS = "pref_tools"
+    const val MIC_TEST = "mic_test"
     const val CALIBRATION = "calibration"
 }
 
@@ -72,6 +74,7 @@ private fun SettingsNavHost(navController: NavHostController) {
         SettingsRoutes.PREF_INPUT -> stringResource(R.string.nav_title_input)
         SettingsRoutes.PREF_SPEECH -> stringResource(R.string.nav_title_speech)
         SettingsRoutes.PREF_TOOLS -> stringResource(R.string.nav_title_tools)
+        SettingsRoutes.MIC_TEST -> stringResource(R.string.mic_test_title)
         SettingsRoutes.CALIBRATION -> stringResource(R.string.nav_title_calib)
         else -> stringResource(R.string.app_name)
     }
@@ -130,7 +133,10 @@ private fun SettingsNavHost(navController: NavHostController) {
                 SpeechPreferencesScreen()
             }
             composable(route = SettingsRoutes.PREF_TOOLS) {
-                ToolsPreferencesScreen()
+                ToolsPreferencesScreen(onNavigateToMicrophoneTest = { navController.navigate(SettingsRoutes.MIC_TEST) })
+            }
+            composable(route = SettingsRoutes.MIC_TEST) {
+                MicrophoneTestScreen()
             }
             composable(route = SettingsRoutes.CALIBRATION) {
                 MicCalibrationScreen()
