@@ -31,6 +31,16 @@ class InferenceRepositoryPipelineTest {
      * the test concept Bug A trace.
      */
     @Test
+    fun `microphone test returns finalized text without claiming an unsupported language`() = runTest {
+        val engine = FakeSpeechEngine(listOf(TranscriptResult.Partial("Hello from Outspoke.")))
+        val result = InferenceRepository(engine).transcribeMicrophoneTest(
+            silentAudioFlow(3), postprocessingEnabled = false,
+        )
+        assertThat(result.first).isEqualTo("Hello from Outspoke.")
+        assertThat(result.second).isNull()
+    }
+
+    @Test
     fun `engines with multilingual script support preserve Arabic and Chinese`() = runTest {
         for (text in listOf("مرحبا بالعالم", "你好世界")) {
             val fake = FakeSpeechEngine(listOf(TranscriptResult.Partial(text)))

@@ -36,6 +36,16 @@ jobs:
       - name: Attach APK and publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
+          PREVIEW_TAG: tinyasr-preview.2
         run: |
-          gh release upload tinyasr-preview.1 "$RUNNER_TEMP/Outspoke-TinyASR-arm64.apk"
-          gh release edit tinyasr-preview.1 --draft=false --prerelease
+          if ! gh release view "$PREVIEW_TAG" >/dev/null 2>&1; then
+            notes="$RUNNER_TEMP/release-notes.md"
+            cat > "$notes" <<'NOTES'
+          Adds **Settings → Tools → Microphone test**. Record a phrase for up to five seconds, then check the transcript, active model, and the language TinyASR used. The test runs on-device.
+
+          This ARM64 preview requires Android 11 or later. It uses a new development signing key, so Android may reject an in-place update from Preview 1.
+          NOTES
+            gh release create "$PREVIEW_TAG" --target "$GITHUB_SHA" --title "Outspoke TinyASR Preview 2" --notes-file "$notes" --prerelease --draft
+          fi
+          gh release upload "$PREVIEW_TAG" "$RUNNER_TEMP/Outspoke-TinyASR-arm64.apk"
+          gh release edit "$PREVIEW_TAG" --draft=false --prerelease
