@@ -1,0 +1,39 @@
+name: Publish TinyASR ARM64 preview
+
+on:
+  push:
+    branches: [tinyasr-preview]
+    paths: [.github/workflows/tinyasr-preview.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/wrapper-validation@v5
+      - name: Install Android and Rust tools
+        run: |
+          sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;29.0.14206865'
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable aarch64-linux-android
+      - name: Build ARM64 preview
+        run: |
+          ./gradlew assembleRelease --no-daemon
+          keytool -genkeypair -keystore "$RUNNER_TEMP/preview.keystore" -storepass android -keypass android -alias androiddebugkey -dname 'CN=Outspoke TinyASR Preview' -keyalg RSA -keysize 2048 -validity 3650
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/preview.keystore" --ks-pass pass:android --out "$RUNNER_TEMP/Outspoke-TinyASR-arm64.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify "$RUNNER_TEMP/Outspoke-TinyASR-arm64.apk"
+      - name: Attach APK and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload tinyasr-preview.1 "$RUNNER_TEMP/Outspoke-TinyASR-arm64.apk"
+          gh release edit tinyasr-preview.1 --draft=false --prerelease
