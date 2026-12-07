@@ -18,18 +18,13 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/wrapper-validation@v5
-      - name: Install Android and Rust tools
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37.1 build-tools;36.0.0 ndk;29.0.14206865'
+      - name: Install Rust Android target
         run: |
-          report_failure() {
-            local message
-            message=$(tail -c 1500 "$RUNNER_TEMP/setup.log" | tr '\n' ' ')
-            echo "::error::$message"
-            exit 1
-          }
-          { yes | sdkmanager --licenses || [[ ${PIPESTATUS[1]} == 0 ]]; } > "$RUNNER_TEMP/setup.log" 2>&1 || report_failure
-          sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;29.0.14206865' > "$RUNNER_TEMP/setup.log" 2>&1 || report_failure
-          rustup toolchain install stable --profile minimal > "$RUNNER_TEMP/setup.log" 2>&1 || report_failure
-          rustup target add --toolchain stable aarch64-linux-android > "$RUNNER_TEMP/setup.log" 2>&1 || report_failure
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable aarch64-linux-android
       - name: Build ARM64 preview
         run: |
           ./gradlew assembleRelease --no-daemon
